@@ -1,0 +1,100 @@
+I started by downloading population data from kaggle
+I went for 2 different population datasets.
+They don't have the same
+
+The plan is to model train and test on csv1 and then save the model.
+I then want to test it on csv2 2 to see how close it is
+Each dataset has 9 columns that I'm interested in
+Rank, cca3, 2022, 2020 to 1970
+The rest can be discarded.
+My target is gonna be 2022
+
+
+I first cleansed the data so it could be put through the model
+
+When I first put it through the model i sued mean absolute error. It then dawned on me that i should be after proportion, not mean error
+ for example if I were off by a 100,000 with Ireland and china, the mae wouldn't change but the proportion is a lot different
+
+After setting all relationships to be positive through hyper-params, we lose accuracy in mape and r2
+The limitations of scikit learn is that there aren't any real hyper params
+
+I then decided on a rfr model to be tested as well
+I used chatgpt to explain all the hyper parametres to me
+
+bootstrap= True, #Creates random bootstrap samples of the data # If False, the whole dataset is used to build each tree.
+
+ccp_alpha= 0.0, # Complexity parameter used for Minimal Cost-Complexity Pruning. The subtree with the largest cost complexity that is smaller than ccp_alpha will be chosen. # Effective for controlling tree complexity and overfitting.
+
+criterion= 'squared_error', #'mse' penalises large errors, 'mae',less sensitive to outliers
+
+max_depth= None, #If None, nodes are expanded until all leaves are pure or until all leaves contain less than min_samples_split samples. # helps prevent overfitting
+
+max_features= 1.0, # The number of features to consider when looking for the best split # Controls the randomness of the split, with lower values reducing variance
+
+max_leaf_nodes= None, # Best nodes are defined as relative reduction in impurity # Limiting the number of leaf nodes can control overfitting
+
+max_samples= None, # If not specified, the default is None, meaning all the samples are used for each tree.
+
+min_impurity_decrease= 0.0, # A node will be split if this split induces a decrease of the impurity greater than or equal to this value # Controls early stopping in tree growth
+
+min_samples_leaf= 1, # The minimum number of samples required to be at a leaf node # Useful for controlling overfitting; higher values make the model more robust.
+
+min_samples_split= 2, # The minimum number of samples required to split an internal node # Higher values prevent the model from learning overly specific patterns (overfitting)
+
+min_weight_fraction_leaf= 0.0, # the minimum weighted fraction of the total sum of weights (of all the input samples) required to be at a leaf node.
+
+monotonic_cst= None, # Monotonic constraints ensure that the predicted outcome either increases or decreases with a specific feature.
+
+n_estimators= 100, # no. of trees, more trees better results, but longer training time
+
+n_jobs= None, # The number of jobs to run in parallel. -1 means using all processors.
+
+oob_score= False, # Whether to use out-of-bag samples to estimate the generalization error.
+
+random_state= None, # Setting this ensures reproducible results.
+
+verbose= 0, # Controls the verbosity when fitting and predicting # Useful for debugging and understanding the training process.
+
+warm_start= False #  when True, reuse the solution of the previous call to fit and add more estimators to the ensemble # Useful for incremental learning.
+
+
+I realised that after adjusting the hyper parametres, the linear regressor was still better
+But we still don't know if overfitting is a problem
+To combat this we bring in a second data set
+
+
+When trained and tested on the first data set #df1:
+Linear Regression: mean_absolute_percentage_error: 0.850854
+Linear Regression: R squared: 0.999969
+Random Forest Regressor: mean_absolute_percentage_error: 0.1019713
+Random Forest Regressor: R squared: 0.979155
+Hyper-Parametred Random Forest Regressor: mean_absolute_percentage_error: 0.0894165
+Hyper-Parametred Random Forest Regressor: R squared: 0.98045
+
+
+When tested on the second data set #df2:
+Linear Regression: mean_absolute_percentage_error: 1.3797534799343067
+Linear Regression: R squared: 0.99999295923256
+Random Forest Regressor: mean_absolute_percentage_error: 0.05371238479387297
+Random Forest Regressor: R squared: 0.9904061840249767
+Hyper-Parametred Random Forest Regressor: mean_absolute_percentage_error: 0.07687139887209694
+Hyper-Parametred Random Forest Regressor: R squared: 0.9946483890690302
+
+
+I made the code so that it combined both cleansed datasets
+In another file I decided to then only test the model on one dataset
+
+The big Problem
+It was doing decent predicting the larger countries but it had a very hard time predicting the smaller countries
+It would say ~50,000 for vatican city ~500
+
+I decided then to make a final test for 2023
+I cleaned my data, fitted my model, and exported the csv1
+In another file I read this csv and display the data
+I again found out that for some predictions my percentage error was over 500%
+I made sure all population guesses were positive with abs as it came back with negative population predictions more than once
+
+The results were amazing
+The smaller the population, the larger the error
+Sometimes though for the larger populations it came back with a 0% error, meaning it was off by <300 when the population was over 10 min_samples_leaf
+My model is very good for small tasks but it isn't great for larger ones.
